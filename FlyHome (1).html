@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F5F1FB">
+<title>FlyHome — уборка по дому</title>
+<style>
+  @font-face { font-family: 'system'; src: local('-apple-system'); }
+  :root {
+    --blue-bg:#DCEBFF; --blue-mid:#9FCBFF; --blue-strong:#3B8CF0; --blue-text:#173F73;
+    --orange-bg:#FFE8D6; --orange-mid:#FFC08A; --orange-strong:#F58A2E; --orange-text:#7A3B00;
+    --yellow-bg:#FFF3C4; --yellow-mid:#FFDE6B; --yellow-strong:#F0B400; --yellow-text:#6B4F00;
+    --green-bg:#DFF6D3; --green-mid:#A6E787; --green-strong:#4FB82C; --green-text:#265414;
+    --pink-bg:#FFDCEC; --pink-mid:#FF9FC7; --pink-strong:#EE4B90; --pink-text:#7A1442;
+    --lilac-bg:#F3ECFB; --lilac-mid:#DCC6F2; --lilac-strong:#B98CE0; --lilac-text:#5B3D96;
+    --neutral-bg:#F5F1FB; --neutral-mid:#E4D9F5; --neutral-strong:#B79EDD; --neutral-text:#5B4A80;
+    --ink:#4A3868;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html,body { margin:0; padding:0; background:linear-gradient(180deg,#F5F1FB 0%, #FCEFF6 100%); min-height:100vh; }
+  body { font-family: 'Nunito', -apple-system, 'Segoe UI', Roboto, sans-serif; color:var(--ink); }
+  h1,h2,h3,.title-font { font-family: 'Quicksand', -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  #app { max-width:480px; margin:0 auto; padding: 20px 16px 110px; }
+  .row { display:flex; align-items:center; }
+  .between { justify-content:space-between; }
+  .muted { opacity:.6; }
+  .small { font-size:12px; }
+  .tiny { font-size:10px; }
+  .bold { font-weight:700; }
+  .mb1{margin-bottom:4px;} .mb2{margin-bottom:8px;} .mb3{margin-bottom:12px;} .mb4{margin-bottom:16px;}
+  .mt1{margin-top:4px;} .mt2{margin-top:8px;} .mt3{margin-top:12px;} .mt4{margin-top:16px;}
+
+  .card { border-radius:24px; padding:18px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+  .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .card-header-left { display:flex; align-items:center; gap:10px; }
+  .icon-badge { width:36px; height:36px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .card-title { font-weight:700; font-size:15px; line-height:1.2; margin:0; }
+  .card-subtitle { font-size:11px; opacity:.6; margin:2px 0 0; }
+
+  .checkrow { display:flex; align-items:center; gap:10px; padding:7px 0; }
+  .check-circle { width:24px; height:24px; border-radius:50%; border:2px solid; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:transparent; cursor:pointer; }
+  .check-circle.done { color:#fff; }
+  .check-text { flex:1; font-size:15px; }
+  .check-text.done { text-decoration:line-through; opacity:.4; }
+  .trash-btn { opacity:.5; background:none; border:none; font-size:16px; cursor:pointer; flex-shrink:0; }
+
+  input[type=text], textarea { border:none; outline:none; background:rgba(255,255,255,.7); border-radius:12px; padding:8px 12px; font-size:14px; font-family:inherit; color:var(--ink); width:100%; }
+  .task-input-row { display:flex; gap:8px; margin-top:8px; align-items:center; }
+  .add-btn { width:36px; height:36px; border-radius:12px; border:none; display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px; flex-shrink:0; cursor:pointer; }
+  .edit-input-row { display:flex; gap:8px; align-items:center; padding:5px 0; }
+
+  .pill-btn { border:none; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer; color:#fff; display:inline-flex; align-items:center; gap:5px; }
+  .edit-toggle { width:32px; height:32px; border-radius:50%; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:13px; background:#fff; flex-shrink:0; }
+
+  .ring-wrap { display:flex; flex-direction:column; align-items:center; }
+
+  .tabbar { position:fixed; bottom:0; left:0; right:0; display:flex; justify-content:center; padding: 0 16px 10px; }
+  .tabbar-inner { max-width:480px; width:100%; background:#fff; border:1px solid #EADFF7; border-radius:24px; display:flex; justify-content:space-around; align-items:center; padding:8px; box-shadow:0 4px 16px rgba(80,50,120,.12); }
+  .tab-btn { background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 14px; border-radius:16px; cursor:pointer; }
+  .tab-btn .tab-icon { font-size:18px; }
+  .tab-btn .tab-label { font-size:9px; font-weight:700; }
+  .round-action { width:44px; height:44px; border-radius:16px; border:none; display:flex; align-items:center; justify-content:center; color:#fff; font-size:19px; cursor:pointer; flex-shrink:0; }
+
+  .modal-overlay { position:fixed; inset:0; z-index:50; background:#F5F1FB; display:flex; flex-direction:column; }
+  .modal-header { display:flex; justify-content:space-between; align-items:center; padding:18px 20px 12px; border-bottom:1px solid #EADFF7; flex-shrink:0; }
+  .modal-body { flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:16px 20px 32px; }
+  .close-btn { width:36px; height:36px; border-radius:50%; background:#fff; border:none; display:flex; align-items:center; justify-content:center; font-size:16px; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+
+  .zone-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .zone-cell { border-radius:20px; padding:14px; position:relative; transition:.25s; }
+  .zone-cell .em { font-size:22px; }
+
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:6px; }
+  .cal-label { text-align:center; font-size:9px; font-weight:700; opacity:.5; }
+  .cal-cell { aspect-ratio:1/1; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; border:2px solid transparent; cursor:pointer; position:relative; background:none; }
+
+  .timer-ring-wrap { position:relative; width:190px; height:190px; display:flex; align-items:center; justify-content:center; margin:0 auto 20px; }
+  .timer-time { font-size:34px; font-weight:700; }
+  .timer-controls { display:flex; gap:12px; align-items:center; justify-content:center; }
+  .timer-round { border-radius:50%; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+
+  .stepper-pill { display:flex; align-items:center; gap:14px; background:#fff; border-radius:999px; padding:6px 12px; margin:0 auto; width:fit-content; }
+  .stepper-num-btn { width:34px; height:34px; border-radius:50%; border:none; font-size:20px; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .preset-row { display:flex; gap:8px; justify-content:center; margin-top:10px; }
+  .preset-chip { border:none; border-radius:999px; padding:6px 14px; font-size:12px; font-weight:700; cursor:pointer; }
+
+  textarea.mono { font-family: ui-monospace, monospace; font-size:10px; height:110px; resize:none; }
+  .backup-btn-row { display:flex; gap:8px; margin-top:8px; }
+  .status-msg { font-size:11px; margin-top:6px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============== ХРАНИЛИЩЕ (localStorage, полностью офлайн) ============== */
+const LS_PREFIX = "flyhome:";
+function lsGet(key) {
+  try {
+    const v = localStorage.getItem(LS_PREFIX + key);
+    return v === null ? null : JSON.parse(v);
+  } catch (e) { return null; }
+}
+function lsSet(key, value) {
+  try { localStorage.setItem(LS_PREFIX + key, JSON.stringify(value)); } catch (e) {}
+}
+
+/* ============== ДАННЫЕ ПО УМОЛЧАНИЮ ============== */
+const ZONE_DEFS = [
+  { id: "z1", name: "Прихожая и кладовка", emoji: "🏠", hue: "green" },
+  { id: "z2", name: "Кухня", emoji: "🍳", hue: "yellow" },
+  { id: "z3", name: "Санузел, ванна и спальня", emoji: "🛁", hue: "blue" },
+  { id: "z4", name: "Зал и балкон", emoji: "🛋️", hue: "pink" },
+];
+const DEFAULT_ZONE_TASKS = [
+  [
+    { id: "z1t1", text: "Разобрать почту и бумаги у входа" },
+    { id: "z1t2", text: "Протереть обувь и полку для обуви" },
+    { id: "z1t3", text: "Разобрать кладовку — один ярус" },
+    { id: "z1t4", text: "Пропылесосить прихожую" },
+    { id: "z1t5", text: "Помыть входную дверь и зеркало" },
+  ],
+  [
+    { id: "z2t1", text: "Разобрать один шкафчик" },
+    { id: "z2t2", text: "Почистить плиту и духовку" },
+    { id: "z2t3", text: "Помыть холодильник внутри" },
+    { id: "z2t4", text: "Протереть фасады шкафов" },
+    { id: "z2t5", text: "Помыть окно на кухне" },
+  ],
+  [
+    { id: "z3t1", text: "Помыть раковину, ванну и полочки" },
+    { id: "z3t2", text: "Помыть унитаз и пол в санузле" },
+    { id: "z3t3", text: "Сменить постельное бельё" },
+    { id: "z3t4", text: "Разобрать шкаф со спальным бельём" },
+    { id: "z3t5", text: "Протереть пыль в спальне" },
+  ],
+  [
+    { id: "z4t1", text: "Разобрать шкаф — мама" },
+    { id: "z4t2", text: "Разобрать шкаф — папа" },
+    { id: "z4t3", text: "Разобрать вещи детей" },
+    { id: "z4t4", text: "Разобрать письменный стол" },
+    { id: "z4t5", text: "Разобрать книжную полку" },
+    { id: "z4t6", text: "Помыть окно и убрать балкон" },
+  ],
+];
+const DEFAULT_DATA = {
+  zones: ZONE_DEFS.map((z, i) => ({ ...z, tasks: DEFAULT_ZONE_TASKS[i] || [] })),
+  bonusTasks: [
+    { id: "b1", text: "Разобрать то, что накопилось за месяц" },
+    { id: "b2", text: "Похвалить себя и спланировать следующий месяц" },
+    { id: "b3", text: "Отдохнуть — это тоже часть системы" },
+  ],
+  dailyDefaults: [{ id: "d1", text: "Библия" }],
+  routines: {
+    morning: [
+      { id: "m1", text: "Собрать постель" },
+      { id: "m2", text: "Завтрак" },
+      { id: "m3", text: "Собрать стол и помыть посуду" },
+      { id: "m4", text: "Разобрать посудомойку" },
+    ],
+    evening: [
+      { id: "e1", text: "Собрать стол" },
+      { id: "e2", text: "Помыть посуду" },
+      { id: "e3", text: "Вытирать столешницы" },
+      { id: "e4", text: "Запустить посудомойку" },
+      { id: "e5", text: "Подметать" },
+    ],
+  },
+  weekdayFocus: {
+    1: "Уборка по дому (Home Blessing)",
+    2: "Зал",
+    3: "Стирка / прачечная",
+    4: "Спальня, ванная и туалет",
+    5: "Кухня, коридор, пылесосить везде",
+    6: "Выходной — семейное время",
+    0: "Отдых, планирование недели",
+  },
+};
+const WEEKDAY_FULL = ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+const WEEKDAY_ORDER = [1,2,3,4,5,6,0];
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function pad(n){ return String(n).padStart(2,"0"); }
+function dateKeyOf(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function monthKeyOf(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; }
+
+/* ============== ПРАВИЛО ЗОН ПО НЕДЕЛЯМ ==============
+   Неделя 1 = Прихожая, 2 = Кухня, 3 = Санузел, 4 = Зал.
+   Если месяц начинается Пт/Сб/Вс — эти дни бонусные (хвост с прошлого
+   месяца), Неделя 1 стартует со следующего понедельника.
+   Если месяц начинается Пн–Чт — Неделя 1 стартует сразу. */
+function getZoneWeekInfo(date) {
+  const day = date.getDate();
+  const year = date.getFullYear();
+  const month = date.getMonth();
+  const firstOfMonth = new Date(year, month, 1);
+  const firstWeekdayMon = (firstOfMonth.getDay() + 6) % 7;
+  const skipLead = firstWeekdayMon >= 4;
+  let effectiveDay = day, effectiveFirstWeekday = firstWeekdayMon;
+  if (skipLead) {
+    const leadDays = 7 - firstWeekdayMon;
+    if (day <= leadDays) return { weekNum:null, zoneIndex:null, isBonus:true };
+    effectiveDay = day - leadDays; effectiveFirstWeekday = 0;
+  }
+  const adjusted = effectiveDay + effectiveFirstWeekday;
+  const weekNum = Math.ceil(adjusted/7);
+  const zoneIndex = (weekNum-1)%4;
+  const isBonus = weekNum === 5;
+  return { weekNum, zoneIndex, isBonus };
+}
+
+/* ============== СОСТОЯНИЕ ============== */
+function loadConfig() {
+  const stored = lsGet("config");
+  if (!stored) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  return {
+    ...DEFAULT_DATA,
+    ...stored,
+    routines: { ...DEFAULT_DATA.routines, ...(stored.routines||{}) },
+    weekdayFocus: { ...DEFAULT_DATA.weekdayFocus, ...(stored.weekdayFocus||{}) },
+    dailyDefaults: stored.dailyDefaults || DEFAULT_DATA.dailyDefaults,
+    bonusTasks: stored.bonusTasks || DEFAULT_DATA.bonusTasks,
+    zones: stored.zones || DEFAULT_DATA.zones,
+  };
+}
+function saveConfig(cfg) { lsSet("config", cfg); state.config = cfg; }
+
+const state = {
+  config: loadConfig(),
+  tab: "today",
+  today: new Date(),
+  showTimer: false,
+  showCalendar: false,
+  editMorning: false,
+  editEvening: false,
+  editZone: false,
+  editDefaults: false,
+  calView: null,
+  calSelected: null,
+  backupStatus: "",
+  restoreStatus: "",
+};
+
+function getDayDone(dk){ return lsGet("day:"+dk) || {}; }
+function toggleDayDone(dk, id){ const o=getDayDone(dk); o[id]=!o[id]; lsSet("day:"+dk,o); render(); }
+function getZoneDone(pk){ return lsGet("zone:"+pk) || {}; }
+function toggleZoneDone(pk,id){ const o=getZoneDone(pk); o[id]=!o[id]; lsSet("zone:"+pk,o); render(); }
+function getCustomTasks(dk){ return lsGet("custom:"+dk) || []; }
+function setCustomTasks(dk, arr){ lsSet("custom:"+dk, arr); render(); }
+
+function zoneProgressKey(zoneIndex, isBonus, today) {
+  if (isBonus) return "bonus-" + monthKeyOf(today);
+  const z = state.config.zones[zoneIndex];
+  return `${z.id}-${today.getFullYear()}-${pad(today.getMonth()+1)}`;
+}
+
+/* ============== HTML-ХЕЛПЕРЫ ============== */
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function checkRow(id, text, done, hue, listName, editing) {
+  const trash = editing ? `<button class="trash-btn" data-action="remove-item" data-list="${listName}" data-id="${id}">🗑️</button>` : "";
+  return `
+  <div class="checkrow">
+    <button class="check-circle ${done?'done':''}" style="border-color:var(--${hue}-strong); background:${done?`var(--${hue}-strong)`:'transparent'}"
+      data-action="toggle" data-list="${listName}" data-id="${id}">${done?'✓':''}</button>
+    <span class="check-text ${done?'done':''}">${esc(text)}</span>
+    ${trash}
+  </div>`;
+}
+
+function editableList(items, hue, listName) {
+  const rows = items.map(t => `
+    <div class="edit-input-row">
+      <input type="text" value="${esc(t.text)}" data-action="rename-item" data-list="${listName}" data-id="${t.id}">
+      <button class="trash-btn" data-action="remove-item" data-list="${listName}" data-id="${t.id}">🗑️</button>
+    </div>`).join("");
+  return `
+    ${rows}
+    <div class="task-input-row">
+      <input type="text" id="newitem-${listName}" placeholder="Новая задача…">
+      <button class="add-btn" style="background:var(--${hue}-strong)" data-action="add-item" data-list="${listName}">➕</button>
+    </div>`;
+}
+
+function cardHeader(emoji, hue, title, subtitle, rightHtml) {
+  return `
+  <div class="card-header">
+    <div class="card-header-left">
+      <div class="icon-badge" style="background:var(--${hue}-mid)">${emoji}</div>
+      <div>
+        <p class="card-title" style="color:var(--${hue}-text)">${title}</p>
+        ${subtitle ? `<p class="card-subtitle" style="color:var(--${hue}-text)">${subtitle}</p>` : ""}
+      </div>
+    </div>
+    <div class="row" style="gap:8px">${rightHtml||""}</div>
+  </div>`;
+}
+
+function ring(pct, hue, size=42) {
+  const r = (size-6)/2, c = 2*Math.PI*r;
+  const off = c - (c*pct/100);
+  return `
+  <svg width="${size}" height="${size}">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="var(--${hue}-mid)" stroke-width="5" fill="none"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="var(--${hue}-strong)" stroke-width="5" fill="none"
+      stroke-dasharray="${c}" stroke-dashoffset="${off}" stroke-linecap="round"
+      transform="rotate(-90 ${size/2} ${size/2})"/>
+    <text x="50%" y="53%" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="var(--${hue}-text)">${pct}%</text>
+  </svg>`;
+}
+
+/* ============== ЭКРАН: СЕГОДНЯ ============== */
+function renderToday() {
+  const cfg = state.config;
+  const today = state.today;
+  const dk = dateKeyOf(today);
+  const weekday = today.getDay();
+  const info = getZoneWeekInfo(today);
+  const isBonus = info.isBonus;
+  const zone = isBonus ? null : cfg.zones[info.zoneIndex];
+  const dayDone = getDayDone(dk);
+  const customTasks = getCustomTasks(dk);
+
+  const pk = zoneProgressKey(info.zoneIndex, isBonus, today);
+  const zoneDone = getZoneDone(pk);
+  const zoneTasks = isBonus ? cfg.bonusTasks : zone.tasks;
+  const zoneDoneCount = zoneTasks.filter(t=>zoneDone[t.id]).length;
+  const zonePct = zoneTasks.length ? Math.round(zoneDoneCount/zoneTasks.length*100) : 0;
+
+  const morningDoneCount = cfg.routines.morning.filter(t=>dayDone[t.id]).length;
+  const eveningDoneCount = cfg.routines.evening.filter(t=>dayDone[t.id]).length;
+  const defaultsDoneCount = cfg.dailyDefaults.filter(t=>dayDone[t.id]).length;
+
+  const dayTotal = cfg.dailyDefaults.length + cfg.routines.morning.length + cfg.routines.evening.length + customTasks.length;
+  const dayDoneTotal = defaultsDoneCount + morningDoneCount + eveningDoneCount + customTasks.filter(t=>t.done).length;
+  const dayPct = dayTotal ? Math.round(dayDoneTotal/dayTotal*100) : 0;
+
+  const hue = isBonus ? "neutral" : zone.hue;
+
+  let html = `
+  <div class="row between mb4" style="align-items:flex-start">
+    <div>
+      <p class="tiny bold muted" style="text-transform:uppercase;letter-spacing:.05em">${WEEKDAY_FULL[weekday]}, ${today.getDate()} ${today.toLocaleDateString("ru-RU",{month:"long"})}</p>
+      <h1 style="font-size:24px;margin:4px 0 0">Привет! 🌸</h1>
+      <p class="small mt1" style="opacity:.7">${esc(cfg.weekdayFocus[weekday]||"")}</p>
+    </div>
+    <div class="ring-wrap">
+      ${ring(dayPct,"pink",48)}
+      <span class="tiny bold mt1" style="color:var(--pink-text);opacity:.6">за день</span>
+    </div>
+  </div>`;
+
+  // ПЛАН НА СЕГОДНЯ
+  html += `<div class="card" style="background:var(--pink-bg);border:1px solid var(--pink-mid)">`;
+  html += cardHeader("✨","pink","План на сегодня", `${WEEKDAY_FULL[weekday]} · ${esc(cfg.weekdayFocus[weekday]||"")}`,
+    `<button class="edit-toggle" data-action="toggle-edit" data-target="editDefaults">${state.editDefaults?'✓':'✏️'}</button>`);
+  if (state.editDefaults) {
+    html += `<p class="tiny muted mb1" style="color:var(--pink-text)">Пункты, которые повторяются каждый день:</p>`;
+    html += editableList(cfg.dailyDefaults, "pink", "dailyDefaults");
+  } else {
+    cfg.dailyDefaults.forEach(t => { html += checkRow(t.id, t.text, !!dayDone[t.id], "pink", "dayDefaults", false); });
+    if (cfg.dailyDefaults.length===0 && customTasks.length===0) {
+      html += `<p class="small muted" style="font-style:italic;padding:4px 0">Пока пусто — добавь, что нужно сделать именно сегодня.</p>`;
+    }
+    customTasks.forEach(t => { html += checkRow(t.id, t.text, !!t.done, "pink", "custom", true); });
+    html += `
+      <div class="task-input-row">
+        <input type="text" id="newcustomtask" placeholder="Например: приготовить обед…">
+        <button class="add-btn" style="background:var(--pink-strong)" data-action="add-custom">➕</button>
+      </div>`;
+  }
+  html += `</div>`;
+
+  // УТРЕННЯЯ РУТИНА
+  html += `<div class="card" style="background:var(--orange-bg);border:1px solid var(--orange-mid)">`;
+  html += cardHeader("☀️","orange","Утренняя рутина", `${morningDoneCount}/${cfg.routines.morning.length} готово`,
+    `<button class="edit-toggle" data-action="toggle-edit" data-target="editMorning">${state.editMorning?'✓':'✏️'}</button>`);
+  if (state.editMorning) html += editableList(cfg.routines.morning,"orange","morning");
+  else cfg.routines.morning.forEach(t=>{ html += checkRow(t.id,t.text,!!dayDone[t.id],"orange","dayMorning",false); });
+  html += `</div>`;
+
+  // ЗОНА НЕДЕЛИ
+  html += `<div class="card" style="background:var(--${hue}-bg);border:1px solid var(--${hue}-mid)">`;
+  html += cardHeader(isBonus?"🎁":zone.emoji, hue, isBonus?"Бонусная неделя":`Зона недели: ${esc(zone.name)}`,
+    isBonus?"5-я неделя — по желанию":`Неделя ${info.weekNum} · цель на всю неделю, а не на сегодня`,
+    `${ring(zonePct,hue)}<button class="edit-toggle" data-action="toggle-edit" data-target="editZone">${state.editZone?'✓':'✏️'}</button>`);
+  html += `<div class="row" style="justify-content:flex-end;margin-bottom:6px">
+      <button class="pill-btn" style="background:var(--${hue}-strong)" data-action="open-timer">⏱️ Таймер</button>
+    </div>`;
+  if (state.editZone) html += editableList(zoneTasks, hue, "zone");
+  else {
+    if (zoneTasks.length===0) html += `<p class="small muted" style="font-style:italic;padding:6px 0">Список задач пуст — нажми на карандаш, чтобы добавить.</p>`;
+    zoneTasks.forEach(t=>{ html += checkRow(t.id,t.text,!!zoneDone[t.id],hue,"zoneToggle",false); });
+  }
+  html += `</div>`;
+
+  // ВЕЧЕРНЯЯ РУТИНА
+  html += `<div class="card" style="background:var(--lilac-bg);border:1px solid var(--lilac-mid)">`;
+  html += cardHeader("🌙","lilac","Вечерняя рутина", `${eveningDoneCount}/${cfg.routines.evening.length} готово`,
+    `<button class="edit-toggle" data-action="toggle-edit" data-target="editEvening">${state.editEvening?'✓':'✏️'}</button>`);
+  if (state.editEvening) html += editableList(cfg.routines.evening,"lilac","evening");
+  else cfg.routines.evening.forEach(t=>{ html += checkRow(t.id,t.text,!!dayDone[t.id],"lilac","dayEvening",false); });
+  html += `</div>`;
+
+  return html;
+}
+
+/* ============== ЭКРАН: ДОМ ============== */
+function renderHouse() {
+  const cfg = state.config;
+  const info = getZoneWeekInfo(state.today);
+  let html = `<h2 style="font-size:20px;margin:0 0 2px">План дома</h2>
+    <p class="small muted mb4">За месяц каждая зона получает свою неделю внимания</p>
+    <div class="zone-grid">`;
+  cfg.zones.forEach((z,i) => {
+    const active = !info.isBonus && i===info.zoneIndex;
+    html += `
+      <div class="zone-cell" style="background:var(--${z.hue}-${active?'mid':'bg'});border:2px solid var(--${z.hue}-${active?'strong':'mid'});${active?'transform:scale(1.03)':''}">
+        ${active?'<div style="position:absolute;top:8px;right:8px">✨</div>':''}
+        <div class="icon-badge" style="background:var(--${z.hue}-strong);margin-bottom:8px;font-size:20px">${z.emoji}</div>
+        <p class="tiny bold muted" style="color:var(--${z.hue}-text)">Неделя ${i+1}</p>
+        <p class="bold small" style="color:var(--${z.hue}-text);margin-top:2px">${esc(z.name)}</p>
+        ${active?`<span class="tiny bold" style="background:var(--${z.hue}-mid);color:var(--${z.hue}-text);padding:2px 8px;border-radius:999px;display:inline-block;margin-top:6px">сейчас</span>`:''}
+      </div>`;
+  });
+  html += `</div>`;
+
+  html += `
+    <div class="card row" style="background:${info.isBonus?'var(--neutral-mid)':'var(--neutral-bg)'};border:2px solid var(--neutral-${info.isBonus?'strong':'mid'});gap:10px">
+      <div class="icon-badge" style="background:var(--neutral-strong)">🎁</div>
+      <div>
+        <p class="bold small" style="color:var(--neutral-text)">Бонусная (5-я) неделя</p>
+        <p class="tiny" style="color:var(--neutral-text);opacity:.7">Бывает не в каждом месяце — время наверстать или отдохнуть</p>
+      </div>
+    </div>`;
+
+  html += `<div class="card" style="background:var(--lilac-bg);border:1px solid var(--lilac-mid)">
+      <p class="tiny bold muted mb2" style="color:var(--lilac-text)">ФОКУС ПО ДНЯМ НЕДЕЛИ</p>`;
+  WEEKDAY_ORDER.forEach(i => {
+    html += `<div class="row between small" style="padding:3px 0">
+        <span style="opacity:.7;color:var(--lilac-text)">${WEEKDAY_FULL[i]}</span>
+        <span class="bold" style="text-align:right;margin-left:10px;color:var(--ink)">${esc(cfg.weekdayFocus[i]||"")}</span>
+      </div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+
+/* ============== ЭКРАН: НАСТРОЙКИ ============== */
+function renderSettings() {
+  const cfg = state.config;
+  let html = `<h2 style="font-size:20px;margin:0 0 2px">Настройки</h2>
+    <p class="small muted mb4">Список задач — свой, редактируй под себя в любое время</p>`;
+
+  // backup
+  const backupText = JSON.stringify(cfg, null, 2);
+  html += `<div class="card" style="background:var(--lilac-bg);border:1px solid var(--lilac-mid)">`;
+  html += cardHeader("⚙️","lilac","Резервная копия","Данные хранятся только в этом браузере","");
+  html += `<p class="tiny muted mb1" style="color:var(--lilac-text)">Скачай файл резервной копии — сможешь восстановить всё, даже если очистишь браузер.</p>`;
+  html += `<div class="backup-btn-row">
+      <button class="pill-btn" style="background:var(--lilac-strong);flex:1;justify-content:center;padding:9px" data-action="download-backup">⬇️ Скачать копию (.json)</button>
+    </div>`;
+  html += `<textarea class="mono mt2" readonly>${esc(backupText)}</textarea>`;
+  html += `<div class="backup-btn-row">
+      <button class="pill-btn" style="background:#fff;color:var(--lilac-text);border:1px solid var(--lilac-mid);flex:1;justify-content:center;padding:8px" data-action="copy-backup">📋 Скопировать текст</button>
+    </div>`;
+  if (state.backupStatus) html += `<p class="status-msg" style="color:var(--lilac-text)">${esc(state.backupStatus)}</p>`;
+
+  html += `<p class="tiny muted mt3 mb1" style="color:var(--lilac-text)">Восстановить из файла:</p>
+    <input type="file" id="restoreFile" accept="application/json" style="width:100%;font-size:12px">
+    <p class="tiny muted mt2 mb1" style="color:var(--lilac-text)">…или вставь скопированный текст:</p>
+    <textarea class="mono" id="restoreText" placeholder="Вставь сюда сохранённый текст…"></textarea>
+    <button class="pill-btn mt2" style="background:#fff;color:var(--lilac-text);border:1px solid var(--lilac-mid);width:100%;justify-content:center;padding:8px" data-action="restore-text">Восстановить из текста</button>`;
+  if (state.restoreStatus) html += `<p class="status-msg" style="color:var(--lilac-text)">${esc(state.restoreStatus)}</p>`;
+  html += `</div>`;
+
+  // daily defaults
+  html += `<div class="card" style="background:var(--pink-bg);border:1px solid var(--pink-mid)">`;
+  html += cardHeader("✨","pink","Ежедневные пункты","Появляются в «Плане на сегодня» каждый день","");
+  html += editableList(cfg.dailyDefaults,"pink","dailyDefaults");
+  html += `</div>`;
+
+  // zones
+  cfg.zones.forEach((z,i) => {
+    html += `<div class="card" style="background:var(--${z.hue}-bg);border:1px solid var(--${z.hue}-mid)">`;
+    html += cardHeader(z.emoji, z.hue, `Неделя ${i+1}`, "", "");
+    html += `<input type="text" value="${esc(z.name)}" data-action="rename-zone" data-idx="${i}" style="font-weight:700;margin-bottom:8px;color:var(--${z.hue}-text)">`;
+    html += editableList(z.tasks, z.hue, "zone"+i);
+    html += `</div>`;
+  });
+
+  // bonus
+  html += `<div class="card" style="background:var(--neutral-bg);border:1px solid var(--neutral-mid)">`;
+  html += cardHeader("🎁","neutral","Бонусная неделя","","");
+  html += editableList(cfg.bonusTasks,"neutral","bonus");
+  html += `</div>`;
+
+  // morning
+  html += `<div class="card" style="background:var(--orange-bg);border:1px solid var(--orange-mid)">`;
+  html += cardHeader("☀️","orange","Утренняя рутина","","");
+  html += editableList(cfg.routines.morning,"orange","morning");
+  html += `</div>`;
+
+  // evening
+  html += `<div class="card" style="background:var(--lilac-bg);border:1px solid var(--lilac-mid)">`;
+  html += cardHeader("🌙","lilac","Вечерняя рутина","","");
+  html += editableList(cfg.routines.evening,"lilac","evening");
+  html += `</div>`;
+
+  // weekday focus
+  html += `<div class="card" style="background:var(--pink-bg);border:1px solid var(--pink-mid)">`;
+  html += cardHeader("✨","pink","Фокус по дням недели","","");
+  WEEKDAY_ORDER.forEach(i => {
+    html += `<p class="tiny muted mb1 mt2" style="color:var(--pink-text)">${WEEKDAY_FULL[i]}</p>
+      <input type="text" value="${esc(cfg.weekdayFocus[i]||"")}" data-action="rename-weekday" data-idx="${i}">`;
+  });
+  html += `</div>`;
+
+  return html;
+}
+
+/* ============== КАЛЕНДАРЬ (модалка) ============== */
+function renderCalendar() {
+  const cfg = state.config;
+  const view = state.calView, sel = state.calSelected;
+  const year = view.getFullYear(), month = view.getMonth();
+  const firstOfMonth = new Date(year,month,1);
+  const daysInMonth = new Date(year,month+1,0).getDate();
+  const firstWeekdayMon = (firstOfMonth.getDay()+6)%7;
+
+  let cells = [];
+  for (let i=0;i<firstWeekdayMon;i++) cells.push(null);
+  for (let d=1; d<=daysInMonth; d++) cells.push(new Date(year,month,d));
+
+  let grid = "";
+  ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach(l=> grid += `<div class="cal-label">${l}</div>`);
+  let gridDays = "";
+  cells.forEach((date,i) => {
+    if (!date) { gridDays += `<div></div>`; return; }
+    const info = getZoneWeekInfo(date);
+    const hue = info.isBonus ? "neutral" : cfg.zones[info.zoneIndex].hue;
+    const isSel = dateKeyOf(date)===dateKeyOf(sel);
+    const isTod = dateKeyOf(date)===dateKeyOf(state.today);
+    gridDays += `<button class="cal-cell" data-action="cal-select" data-date="${dateKeyOf(date)}"
+      style="background:var(--${hue}-${isSel?'strong':'mid'});color:${isSel?'#fff':`var(--${hue}-text)`};border-color:${isTod?`var(--${hue}-text)`:'transparent'}">
+      ${date.getDate()}
+    </button>`;
+  });
+
+  const selInfo = getZoneWeekInfo(sel);
+  const selHue = selInfo.isBonus ? "neutral" : cfg.zones[selInfo.zoneIndex].hue;
+  const selZoneName = selInfo.isBonus ? "Бонусная неделя" : cfg.zones[selInfo.zoneIndex].name;
+  const selTasks = selInfo.isBonus ? cfg.bonusTasks : cfg.zones[selInfo.zoneIndex].tasks;
+  const isToday = dateKeyOf(sel)===dateKeyOf(state.today);
+
+  let detail = `<div class="card" style="background:var(--${selHue}-bg);border:1px solid var(--${selHue}-mid);margin-bottom:0">
+    <p class="tiny bold" style="color:var(--${selHue}-text);opacity:.6">${isToday?'СЕГОДНЯ · ':''}${sel.toLocaleDateString("ru-RU",{day:"numeric",month:"long"})}</p>
+    <p class="bold small mt1" style="color:var(--${selHue}-text)">${esc(selZoneName)}</p>
+    <p class="tiny mt1 mb2" style="color:var(--${selHue}-text);opacity:.7">Тема дня: ${esc(cfg.weekdayFocus[sel.getDay()]||"")}</p>`;
+  selTasks.slice(0,5).forEach(t => { detail += `<p class="tiny" style="color:var(--${selHue}-text);opacity:.8">• ${esc(t.text)}</p>`; });
+  if (selTasks.length>5) detail += `<p class="tiny" style="color:var(--${selHue}-text);opacity:.5">+ ещё ${selTasks.length-5}</p>`;
+  detail += `</div>`;
+
+  return `
+  <div class="modal-overlay">
+    <div class="modal-header">
+      <h3 style="margin:0;font-size:18px">Календарь зон</h3>
+      <button class="close-btn" data-action="close-calendar">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="row between mb3">
+        <button class="close-btn" data-action="cal-month" data-delta="-1">‹</button>
+        <span class="bold small" style="text-transform:capitalize">${view.toLocaleDateString("ru-RU",{month:"long",year:"numeric"})}</span>
+        <button class="close-btn" data-action="cal-month" data-delta="1">›</button>
+      </div>
+      <div class="cal-grid">${grid}</div>
+      <div class="cal-grid mb3">${gridDays}</div>
+      ${detail}
+    </div>
+  </div>`;
+}
+
+/* ============== ТАЙМЕР (модалка) ============== */
+let timerState = { minutes:15, secondsLeft:15*60, running:false, finished:false, intervalId:null };
+function renderTimer() {
+  const t = timerState;
+  const mm = pad(Math.floor(t.secondsLeft/60)), ss = pad(t.secondsLeft%60);
+  const pct = Math.round(((t.minutes*60 - t.secondsLeft)/(t.minutes*60))*100);
+  const c = 2*Math.PI*86;
+  const canAdjust = !t.running && t.secondsLeft === t.minutes*60;
+
+  return `
+  <div class="modal-overlay" style="background:linear-gradient(180deg,#F3ECFB 0%,#FFEEF4 100%)" data-action="timer-backdrop">
+    <div class="modal-header" style="border-bottom:none">
+      <h3 style="margin:0;font-size:18px;color:var(--lilac-text)">Таймер уборки</h3>
+      <button class="close-btn" data-action="close-timer">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;align-items:center;padding-top:10px">
+      <div class="timer-ring-wrap">
+        <svg width="190" height="190" style="position:absolute">
+          <circle cx="95" cy="95" r="86" stroke="#E4D9F5" stroke-width="10" fill="none"/>
+          <circle cx="95" cy="95" r="86" stroke="#B98CE0" stroke-width="10" fill="none"
+            stroke-dasharray="${c}" stroke-dashoffset="${c-(c*pct/100)}" stroke-linecap="round"
+            transform="rotate(-90 95 95)" id="timerProgressCircle"/>
+        </svg>
+        <div style="text-align:center;position:relative">
+          <div class="timer-time" id="timerDisplay" style="color:var(--lilac-text)">${mm}:${ss}</div>
+          ${t.finished?`<div class="tiny bold mt1" style="color:var(--pink-strong)">🎉 Готово!</div>`:""}
+        </div>
+      </div>
+      ${canAdjust ? `
+      <div class="stepper-pill mb2">
+        <button class="stepper-num-btn" style="background:var(--lilac-bg);color:var(--lilac-text)" data-action="timer-adjust" data-delta="-1">–</button>
+        <span class="bold" style="width:64px;text-align:center;color:var(--lilac-text)">${t.minutes} мин</span>
+        <button class="stepper-num-btn" style="background:var(--lilac-bg);color:var(--lilac-text)" data-action="timer-adjust" data-delta="1">+</button>
+      </div>
+      <div class="preset-row mb3">
+        ${[15,20,30].map(m=>`<button class="preset-chip" style="background:${t.minutes===m?'var(--lilac-strong)':'#fff'};color:${t.minutes===m?'#fff':'var(--lilac-text)'}" data-action="timer-preset" data-min="${m}">${m} мин</button>`).join("")}
+      </div>` : ""}
+      <div class="timer-controls">
+        <button class="timer-round" style="width:48px;height:48px;background:#fff;color:var(--lilac-text)" data-action="timer-reset">↺</button>
+        <button class="timer-round" style="width:64px;height:64px;background:var(--lilac-strong);color:#fff;font-size:22px" data-action="timer-toggle">${t.running?'⏸':'▶'}</button>
+        <div style="width:48px"></div>
+      </div>
+    </div>
+  </div>`;
+}
+function timerTick() {
+  timerState.secondsLeft--;
+  if (timerState.secondsLeft <= 0) {
+    timerState.secondsLeft = 0;
+    clearInterval(timerState.intervalId);
+    timerState.running = false;
+    timerState.finished = true;
+    playChime();
+    render();
+    return;
+  }
+  const el = document.getElementById("timerDisplay");
+  const circ = document.getElementById("timerProgressCircle");
+  if (el) el.textContent = `${pad(Math.floor(timerState.secondsLeft/60))}:${pad(timerState.secondsLeft%60)}`;
+  if (circ) {
+    const c = 2*Math.PI*86;
+    const pct = Math.round(((timerState.minutes*60 - timerState.secondsLeft)/(timerState.minutes*60))*100);
+    circ.setAttribute("stroke-dashoffset", c-(c*pct/100));
+  }
+}
+function playChime() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx();
+    [660,880,990].forEach((freq,i)=>{
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime+i*0.28);
+      gain.gain.linearRampToValueAtTime(0.2, ctx.currentTime+i*0.28+0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+i*0.28+0.5);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime+i*0.28); osc.stop(ctx.currentTime+i*0.28+0.55);
+    });
+    if (navigator.vibrate) navigator.vibrate([200,100,200]);
+  } catch(e){}
+}
+
+/* ============== ГЛАВНЫЙ RENDER ============== */
+function render() {
+  const cfg = state.config;
+  let body = `<div style="max-width:480px;margin:0 auto">`;
+  if (state.tab==="today") body += renderToday();
+  else if (state.tab==="house") body += renderHouse();
+  else body += renderSettings();
+  body += `</div>`;
+
+  body += `
+  <div class="tabbar">
+    <div class="tabbar-inner">
+      <button class="tab-btn" data-action="set-tab" data-tab="today" style="background:${state.tab==='today'?'#F3ECFB':'transparent'}">
+        <span class="tab-icon">☀️</span><span class="tab-label" style="color:${state.tab==='today'?'#6B3D96':'#B8AAC9'}">Сегодня</span>
+      </button>
+      <button class="tab-btn" data-action="set-tab" data-tab="house" style="background:${state.tab==='house'?'#F3ECFB':'transparent'}">
+        <span class="tab-icon">🏠</span><span class="tab-label" style="color:${state.tab==='house'?'#6B3D96':'#B8AAC9'}">Дом</span>
+      </button>
+      <button class="tab-btn" data-action="set-tab" data-tab="settings" style="background:${state.tab==='settings'?'#F3ECFB':'transparent'}">
+        <span class="tab-icon">⚙️</span><span class="tab-label" style="color:${state.tab==='settings'?'#6B3D96':'#B8AAC9'}">Настройки</span>
+      </button>
+      <button class="round-action" style="background:var(--pink-strong)" data-action="open-calendar">📅</button>
+      <button class="round-action" style="background:var(--lilac-strong)" data-action="open-timer">⏱️</button>
+    </div>
+  </div>`;
+
+  if (state.showTimer) body += renderTimer();
+  if (state.showCalendar) body += renderCalendar();
+
+  document.getElementById("app").innerHTML = body;
+}
+
+/* ============== ОБРАБОТКА СПИСКОВ (универсально) ============== */
+function getListRef(listName) {
+  const cfg = state.config;
+  if (listName === "morning") return { arr: cfg.routines.morning, save:(a)=>{cfg.routines.morning=a; saveConfig(cfg);} };
+  if (listName === "evening") return { arr: cfg.routines.evening, save:(a)=>{cfg.routines.evening=a; saveConfig(cfg);} };
+  if (listName === "bonus") return { arr: cfg.bonusTasks, save:(a)=>{cfg.bonusTasks=a; saveConfig(cfg);} };
+  if (listName === "dailyDefaults") return { arr: cfg.dailyDefaults, save:(a)=>{cfg.dailyDefaults=a; saveConfig(cfg);} };
+  if (listName === "zone") {
+    const info = getZoneWeekInfo(state.today);
+    if (info.isBonus) return { arr: cfg.bonusTasks, save:(a)=>{cfg.bonusTasks=a; saveConfig(cfg);} };
+    const zi = info.zoneIndex;
+    return { arr: cfg.zones[zi].tasks, save:(a)=>{cfg.zones[zi].tasks=a; saveConfig(cfg);} };
+  }
+  if (listName.startsWith("zone")) {
+    const idx = parseInt(listName.replace("zone",""),10);
+    return { arr: cfg.zones[idx].tasks, save:(a)=>{cfg.zones[idx].tasks=a; saveConfig(cfg);} };
+  }
+  return null;
+}
+
+/* ============== ДЕЛЕГИРОВАНИЕ СОБЫТИЙ ============== */
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const cfg = state.config;
+  const today = state.today;
+  const dk = dateKeyOf(today);
+
+  if (action === "set-tab") { state.tab = btn.dataset.tab; render(); }
+  else if (action === "toggle-edit") { const key = btn.dataset.target; state[key] = !state[key]; render(); }
+  else if (action === "open-timer") { state.showTimer = true; render(); }
+  else if (action === "close-timer") { state.showTimer = false; clearInterval(timerState.intervalId); timerState.running=false; render(); }
+  else if (action === "timer-backdrop") { if (e.target.classList.contains("modal-overlay")) { state.showTimer=false; clearInterval(timerState.intervalId); timerState.running=false; render(); } }
+  else if (action === "open-calendar") { state.showCalendar = true; state.calView = new Date(today.getFullYear(),today.getMonth(),1); state.calSelected = new Date(today); render(); }
+  else if (action === "close-calendar") { state.showCalendar = false; render(); }
+  else if (action === "cal-month") { const d=parseInt(btn.dataset.delta,10); state.calView = new Date(state.calView.getFullYear(), state.calView.getMonth()+d, 1); render(); }
+  else if (action === "cal-select") { const [y,m,d] = btn.dataset.date.split("-").map(Number); state.calSelected = new Date(y,m-1,d); render(); }
+
+  else if (action === "toggle") {
+    if (btn.dataset.list === "dayDefaults" || btn.dataset.list === "dayMorning" || btn.dataset.list === "dayEvening") {
+      toggleDayDone(dk, btn.dataset.id);
+    } else if (btn.dataset.list === "zoneToggle") {
+      const info = getZoneWeekInfo(today);
+      const pk = zoneProgressKey(info.zoneIndex, info.isBonus, today);
+      toggleZoneDone(pk, btn.dataset.id);
+    }
+  }
+  else if (action === "remove-item") {
+    if (btn.dataset.list === "custom") {
+      const arr = getCustomTasks(dk).filter(t=>t.id!==btn.dataset.id);
+      setCustomTasks(dk, arr);
+    } else {
+      const ref = getListRef(btn.dataset.list);
+      if (ref) { ref.save(ref.arr.filter(t=>t.id!==btn.dataset.id)); render(); }
+    }
+  }
+  else if (action === "add-item") {
+    const list = btn.dataset.list;
+    const input = document.getElementById("newitem-"+list);
+    const text = input.value.trim();
+    if (!text) return;
+    const ref = getListRef(list);
+    if (ref) { ref.save([...ref.arr, { id: uid(), text }]); render(); }
+  }
+  else if (action === "add-custom") {
+    const input = document.getElementById("newcustomtask");
+    const text = input.value.trim();
+    if (!text) return;
+    const arr = getCustomTasks(dk);
+    arr.push({ id: uid(), text, done:false });
+    setCustomTasks(dk, arr);
+  }
+
+  else if (action === "download-backup") {
+    const blob = new Blob([JSON.stringify(cfg,null,2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "flyhome-backup-"+dateKeyOf(today)+".json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  else if (action === "copy-backup") {
+    const ta = btn.closest(".card").querySelector("textarea.mono");
+    ta.focus(); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch(e){}
+    if (ok) { state.backupStatus = "Скопировано!"; render(); }
+    else {
+      navigator.clipboard?.writeText(ta.value).then(()=>{ state.backupStatus="Скопировано!"; render(); })
+        .catch(()=>{ state.backupStatus="Не получилось — текст выделен, скопируй вручную."; render(); });
+    }
+  }
+  else if (action === "restore-text") {
+    const text = document.getElementById("restoreText").value;
+    try {
+      const parsed = JSON.parse(text);
+      if (!parsed.zones || !parsed.routines) throw new Error("bad");
+      saveConfig(parsed);
+      state.restoreStatus = "Восстановлено!";
+      render();
+    } catch(e) { state.restoreStatus = "Не получилось прочитать — проверь текст."; render(); }
+  }
+
+  else if (action === "timer-toggle") {
+    if (timerState.finished) { timerState.secondsLeft = timerState.minutes*60; timerState.finished=false; }
+    timerState.running = !timerState.running;
+    if (timerState.running) timerState.intervalId = setInterval(timerTick, 1000);
+    else clearInterval(timerState.intervalId);
+    render();
+  }
+  else if (action === "timer-reset") {
+    clearInterval(timerState.intervalId);
+    timerState.running=false; timerState.finished=false; timerState.secondsLeft = timerState.minutes*60;
+    render();
+  }
+  else if (action === "timer-adjust") {
+    const d = parseInt(btn.dataset.delta,10);
+    timerState.minutes = Math.max(1, Math.min(90, timerState.minutes+d));
+    timerState.secondsLeft = timerState.minutes*60;
+    render();
+  }
+  else if (action === "timer-preset") {
+    timerState.minutes = parseInt(btn.dataset.min,10);
+    timerState.secondsLeft = timerState.minutes*60;
+    timerState.running=false; timerState.finished=false;
+    render();
+  }
+});
+
+document.addEventListener("change", (e) => {
+  const el = e.target;
+  if (el.dataset && el.dataset.action === "rename-item") {
+    const ref = getListRef(el.dataset.list);
+    if (ref) { ref.save(ref.arr.map(t => t.id===el.dataset.id ? {...t, text: el.value} : t)); }
+  }
+  else if (el.dataset && el.dataset.action === "rename-zone") {
+    const idx = parseInt(el.dataset.idx,10);
+    state.config.zones[idx].name = el.value;
+    saveConfig(state.config);
+  }
+  else if (el.dataset && el.dataset.action === "rename-weekday") {
+    const idx = parseInt(el.dataset.idx,10);
+    state.config.weekdayFocus[idx] = el.value;
+    saveConfig(state.config);
+  }
+  else if (el.id === "restoreFile" && el.files[0]) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed.zones || !parsed.routines) throw new Error("bad");
+        saveConfig(parsed);
+        state.restoreStatus = "Восстановлено из файла!";
+        render();
+      } catch(err) { state.restoreStatus = "Файл не подошёл — проверь, что это та самая резервная копия."; render(); }
+    };
+    reader.readAsText(el.files[0]);
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.id === "newcustomtask") {
+    document.querySelector('[data-action="add-custom"]').click();
+  }
+  if (e.key === "Enter" && e.target.id && e.target.id.startsWith("newitem-")) {
+    const list = e.target.id.replace("newitem-","");
+    document.querySelector(`[data-action="add-item"][data-list="${list}"]`).click();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
